@@ -43,7 +43,7 @@ uvicorn app.main:app --reload --port 8000 # http://localhost:8000
 
 ```bash
 cd frontend
-echo "VITE_API_BASE_URL=/api" > .env      # /api 요청을 Vite Proxy가 Backend로 전달
+cp .env.example .env                      # VITE_API_BASE_URL=/api (Vite Proxy가 Backend로 전달)
 npm ci
 npm run dev                               # http://localhost:5173
 ```
@@ -64,8 +64,8 @@ pytest -v                                 # Smoke Test 1개
 
 | 증상 | 원인과 해결 |
 |---|---|
-| Frontend 요청 주소가 `undefined/chat/...`로 나감 | `frontend/.env`가 없습니다. `VITE_API_BASE_URL=/api`를 넣고 `npm run dev`를 다시 실행합니다 |
-| `frontend/.env.example`을 그대로 복사했더니 요청이 실패함 | 예시 값은 `http://localhost:8000`입니다. 이 값이면 경로에 `/api`가 빠져 404가 되고, Backend의 CORS 허용 대상(CloudFront 주소)도 아닙니다. `/api`로 바꿉니다 |
+| Frontend 요청 주소가 `undefined/chat/...`로 나감 | `frontend/.env`가 없습니다. `frontend/.env.example`을 복사하고 `npm run dev`를 다시 실행합니다 |
+| `VITE_API_BASE_URL`을 `http://localhost:8000`으로 두었더니 요청이 실패함 | 경로에 `/api`가 빠져 404가 되고, Backend의 CORS 허용 대상(CloudFront 주소)도 아닙니다. `/api`로 둡니다. 예시 파일의 값도 2026-10-06에 `/api`로 고쳤습니다 |
 | `alembic upgrade head`가 SQLite에서 실패함 | Migration이 PostgreSQL 전용 문법(`plpgsql` Trigger)을 씁니다. Local SQLite에서는 `python -m app.init_db`로 Table을 만듭니다 |
 | 답변은 오는데 `sources`가 비어 있음 | `PINECONE_NAMESPACE`가 `law-docs`가 아닙니다. Backend Log의 `Retrieved 0 documents`로 확인합니다 |
 | Git Bash에서 `VITE_API_BASE_URL=/api npm run dev`로 실행하면 요청이 `file:///C:/Program Files/Git/api/...`로 나감 | Git Bash가 `/api`를 Windows 경로로 바꿉니다. 환경변수 대신 `frontend/.env` 파일에 적습니다 |
